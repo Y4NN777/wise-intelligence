@@ -61,7 +61,8 @@ it for free: replay the events up to that moment.
 
 ## The lesson of prediction 3
 
-One lesson is one closed day: twelve numbers and one answer.
+One lesson is one closed day: twelve numbers and one answer. This is the design. `forecast/` tries a simpler one: ten numbers, without the
+two for the next pay, a usual day taken from the known days among the last 28, and no waiting for late entries.
 
 | Numbers | What |
 | --- | --- |
@@ -100,7 +101,8 @@ clearly, at 13 / 26 weeks:
 - **Use is felt.** In 1, 2 and 3 the person who notes more gets a better Wise, sooner.
 - **1 comes first.** After 8 weeks it is ready for 63 % of those who note everything, and its first guess
   is right 80 % of the time against 73 % for the simple calculation.
-- **From nothing, 1 is ready for nobody at 13 weeks**; 2 almost never is within 26 weeks.
+- **From nothing, 1 is ready for nobody at 13 weeks**; 2 almost never is within 26 weeks (3 %), yet it passes for
+  60 % of people without habits: from nothing, its exam cannot be trusted.
 - **4, 6 and 7 are not proven.** They pass almost as often for people without habits, so the network adds
   nothing dependable. The simple calculation already tells a doubled week from a normal one well (0.85,
   where 0.5 is chance).
@@ -112,7 +114,10 @@ clearly, at 13 / 26 weeks:
 
 ### Prediction 3 alone: the starting point and the forgotten days
 
-100 invented people of each kind, one year each, none used for tuning. "Ready" is the rule above.
+100 invented people of each kind, one year each, none used for tuning. "Ready" follows an earlier, looser rule than the table above.
+
+**The code of this table was not kept.** It cannot be made again from this repository: take it as an indication until it is measured
+again.
 
 | Starting point and data | Paid monthly: ready at 3 / 6 / 12 months | Paid weekly | No rhythm (should stay at 0) |
 | --- | --- | --- | --- |

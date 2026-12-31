@@ -22,7 +22,8 @@ A voice is personal data.
 
 ## Invented data
 
-Sentences written by a model and invented people are not anyone's data. Each one says how it was made: model, date, instructions, seed.
+Sentences written by a model and invented people are not anyone's data. Each one says how it was made: model, date, instructions, seed (those
+of 2026-10 lack the date and the seed).
 They help to teach and to compare choices. **They never prove that something works for real people.**
 
 ## Users of WiseMoney
