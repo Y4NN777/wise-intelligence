@@ -1,7 +1,7 @@
 // node --test "category/*.test.mjs"
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { augment, dropNearDuplicates, firstJsonArray, normalizeText, reformatAmount, seededRandom, similarity, splitOf, typo } from "./lib.mjs";
+import { augment, dropNearDuplicates, firstJsonArray, guideOf, normalizeText, reformatAmount, seededRandom, similarity, splitOf, typo } from "./lib.mjs";
 
 test("normalizeText folds case, accents and spaces", () => {
   assert.equal(normalizeText("  Électricité   SONABEL "), "electricite sonabel");
@@ -88,4 +88,30 @@ test("contextFor uses only the country's terms for the class and is empty withou
   assert.doesNotMatch(context.block, /SONABEL|garba|rentrée/);
   assert.match(context.block, /Orange Money/);
   assert.deepEqual(contextFor(null, seededRandom("ctx"), { country: "BF", key: "foodDining" }), { block: "", used: [] });
+});
+
+test("an amount is rewritten whole, and nothing else is touched", () => {
+  const every = (text) => Array.from({ length: 60 }, (_, index) => reformatAmount(text, seededRandom(`amount-${index}`)));
+  for (const [text, before, value] of [
+    ["taxi 2000 FCFA", "taxi ", 2000],
+    ["pain 700 francs", "pain ", 700],
+    ["seau 2 250 F CFA", "seau ", 2250],
+    ["riz 1.5k", "riz ", 1500],
+    ["riz 2 500 F", "riz ", 2500],
+    ["loyer 25k F", "loyer ", 25000],
+    ["2 femmes 500", "2 femmes ", 500],
+  ]) {
+    for (const out of every(text)) {
+      const amount = /^(\d[\d\s.]*?)(k?)(?:\s?(?:FCFA|F))?$/i.exec(out.slice(before.length));
+      assert.ok(out.startsWith(before) && amount != null, `${text} -> ${out}`);
+      assert.equal(Number(amount[1].replace(/\D/g, "")) * (amount[2] ? 1000 : 1), value, `${text} -> ${out}`);
+    }
+  }
+  for (const text of ["gaz 6kg", "gaz 16kg", "don 50 mille", "2 femmes"]) assert.equal(reformatAmount(text, seededRandom("x")), null, text);
+});
+
+test("a row says under which guide it was made", () => {
+  assert.equal(guideOf({ text: "a", guide: "2027-01-02.1" }), "2027-01-02.1");
+  assert.equal(guideOf({ text: "a", request: "2026-11-01.1|gemini|x" }), "2026-11-01.1");
+  assert.equal(guideOf({ text: "a", label: "foodDining" }), "2026-10-16.1");
 });

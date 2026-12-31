@@ -24,7 +24,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { CATEGORIES, CONFUSABLE_PAIRS, COUNTRIES, GUIDE_VERSION, KEYS, NONE, PERSONAS, guideText } from "./labelingGuide.mjs";
-import { augment, contextFor, dropNearDuplicates, firstJsonArray, normalizeText, pick, pickWeighted, seededRandom, sha256, shuffled, splitOf, stats } from "./lib.mjs";
+import { augment, contextFor, dropNearDuplicates, firstJsonArray, guideOf, normalizeText, pick, pickWeighted, seededRandom, sha256, shuffled, splitOf, stats } from "./lib.mjs";
 import { QuotaExhausted, geminiClient } from "./gemini.mjs";
 
 /** A spent daily quota ends the run: every later request would fail the same way. Work done is kept. */
@@ -82,6 +82,10 @@ const rawDir = new URL("./raw/", dataDir);
 mkdirSync(rawDir, { recursive: true });
 const raw = (name) => new URL(name, rawDir);
 const readJsonl = (url) => (existsSync(url) ? readFileSync(url, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : []);
+// Raw files keep every answer; only those made under the current guide are used.
+const readCurrent = (name) => readJsonl(raw(name)).filter((row) => guideOf(row) === GUIDE_VERSION);
+/** What each new row says about how it was made. */
+const MADE = { guide: GUIDE_VERSION, seed: SEED, date: new Date().toISOString().slice(0, 10) };
 const appendJsonl = (url, rows) => appendFileSync(url, rows.map((row) => `${JSON.stringify(row)}\n`).join(""));
 const writeJsonl = (url, rows) => writeFileSync(url, rows.map((row) => `${JSON.stringify(row)}\n`).join(""));
 
@@ -167,7 +171,7 @@ if (runs("generate")) {
           console.warn(`skipped ${request}: ${error.message}`);
           continue;
         }
-        appendJsonl(raw("generated.jsonl"), phrases.map((text) => ({ text, key: category.key, style, persona: spec.persona, country: country.code, town: spec.town, contextTerms: context.used, request, model: GENERATOR, promptHash: sha256(prompt) })));
+        appendJsonl(raw("generated.jsonl"), phrases.map((text) => ({ text, key: category.key, style, persona: spec.persona, country: country.code, town: spec.town, contextTerms: context.used, request, model: GENERATOR, promptHash: sha256(prompt), ...MADE })));
         console.log(`generate ${request}: ${phrases.length}`);
       }
     }
@@ -199,20 +203,20 @@ if (runs("contrast")) {
         console.warn(`skipped ${request}: ${error.message}`);
         continue;
       }
-      appendJsonl(raw("contrast.jsonl"), rows.map((row) => ({ ...row, style: "contrast", country: country.code, request, model: GENERATOR, promptHash: sha256(prompt) })));
+      appendJsonl(raw("contrast.jsonl"), rows.map((row) => ({ ...row, style: "contrast", country: country.code, request, model: GENERATOR, promptHash: sha256(prompt), ...MADE })));
       console.log(`contrast ${request}: ${rows.length}`);
     }
   }
 }
 
-const allGenerated = () => [...readJsonl(raw("generated.jsonl")), ...readJsonl(raw("contrast.jsonl"))];
+const allGenerated = () => [...readCurrent("generated.jsonl"), ...readCurrent("contrast.jsonl")];
 
 // Label: two blind passes over every distinct phrase by two different models, the second in a
 // shuffled order so neither one model's bias nor a position in the batch decides the label.
 if (runs("label")) {
   const distinct = [...new Map(allGenerated().map((row) => [normalizeText(row.text), row.text])).entries()];
   for (const pass of ["a", "b"]) {
-    const labelled = new Set(readJsonl(raw(`labels-${pass}.jsonl`)).map((row) => normalizeText(row.text)));
+    const labelled = new Set(readCurrent(`labels-${pass}.jsonl`).map((row) => normalizeText(row.text)));
     const order = pass === "a" ? distinct : shuffled(seededRandom(`${SEED}|labels-b`), distinct);
     const pending = order.filter(([norm]) => !labelled.has(norm));
     for (let index = 0; index < pending.length; index += LABEL_BATCH) {
@@ -229,7 +233,7 @@ if (runs("label")) {
         console.warn(`label ${pass} at ${index}: ${labels.length} labels for ${batch.length} notes, rerun to retry`);
         continue;
       }
-      appendJsonl(raw(`labels-${pass}.jsonl`), batch.map(([, text], position) => ({ text, label: KEYS.includes(labels[position]) ? labels[position] : "invalid", model: LABELERS[pass] })));
+      appendJsonl(raw(`labels-${pass}.jsonl`), batch.map(([, text], position) => ({ text, label: KEYS.includes(labels[position]) ? labels[position] : "invalid", model: LABELERS[pass], ...MADE })));
       console.log(`label ${pass}: ${Math.min(index + LABEL_BATCH, pending.length)} / ${pending.length}`);
     }
   }
@@ -237,8 +241,8 @@ if (runs("label")) {
 
 // Build: offline and deterministic from the raw files.
 if (runs("build")) {
-  const labelsA = new Map(readJsonl(raw("labels-a.jsonl")).map((row) => [normalizeText(row.text), row.label]));
-  const labelsB = new Map(readJsonl(raw("labels-b.jsonl")).map((row) => [normalizeText(row.text), row.label]));
+  const labelsA = new Map(readCurrent("labels-a.jsonl").map((row) => [normalizeText(row.text), row.label]));
+  const labelsB = new Map(readCurrent("labels-b.jsonl").map((row) => [normalizeText(row.text), row.label]));
   const intents = new Map();
   for (const row of allGenerated()) {
     const norm = normalizeText(row.text);

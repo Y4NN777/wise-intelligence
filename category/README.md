@@ -21,5 +21,7 @@ node --test "category/*.test.mjs"
 
 - A run needs `CATEGORIZE_GEMINI_API_KEY` in the environment. It is never written to a file. A run that stops is started again
   with the same command, and goes on from there.
-- **Do not reformat the lexicon.** Its fingerprint is part of the name of each request: one changed byte, and all is asked again.
+- Each sentence keeps its model, date, seed and guide version. Those of 2026-10 have no date nor seed. A new version of the guide
+  starts from zero: earlier sentences and labels stay in the files, unused.
+- **Do not reformat the lexicon.** Its fingerprint is part of the name of each request: one changed byte, and the sentences are asked for again.
   WiseMoney keeps a copy for the test sentences of its quick line.

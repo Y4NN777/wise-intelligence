@@ -17,6 +17,11 @@ export function firstJsonArray(reply) {
   return value;
 }
 
+/** The labelling guide a raw row was made under. Rows written before 2026-12-31 have no `guide` field. */
+export function guideOf(row) {
+  return row.guide ?? row.request?.split("|")[0] ?? "2026-10-16.1";
+}
+
 export function sha256(text) {
   return createHash("sha256").update(text).digest("hex");
 }
@@ -96,14 +101,24 @@ const AMOUNT_FORMATS = [
 
 const NEIGHBOURS = { a: "qs", e: "rz", i: "uo", o: "ip", u: "yi", n: "bm", s: "ad", t: "ry", r: "et", m: "n", l: "k", c: "x" };
 
-/** Rewrites the amount in a phrase in another common format; null when it has no digits. */
+// A whole number and its unit. "6kg" and "50 mille" are left alone: another word follows the figure.
+const FIGURE = /(?<![\p{L}\d.,])(\d{1,3}(?:[\s.,]\d{3})+|\d+(?:[.,]\d+)?)(?:\s?(k(?:\s?(?:fcfa|(?:francs?|f)(?:\s?cfa)?|cfa))?|fcfa|cfa|(?:francs?|f)(?:\s?cfa)?))?(?![\p{L}\d]|[.,]\d|\s?(?:mille|millions?|milliards?)(?!\p{L}))/giu;
+// Below this, a figure without a unit counts things ("2 sachets"), it is not a price.
+const SMALLEST_PRICE = 25;
+
+function readFigure([whole, figure, unit = ""]) {
+  const grouped = /^\d{1,3}(?:[\s.,]\d{3})+$/.test(figure);
+  const number = Number(grouped ? figure.replace(/\D/g, "") : figure.replace(",", "."));
+  return { whole, unit, value: /^k/i.test(unit) ? Math.round(number * 1000) : number };
+}
+
+/** Rewrites the amount in a phrase in another common format; null when there is none. */
 export function reformatAmount(text, random) {
-  const match = /(\d[\d .]*\d|\d)(\s?(k|f|fcfa|francs?))?/i.exec(text);
-  if (match == null) return null;
-  const digits = Number(match[1].replace(/[ .]/g, ""));
-  if (!Number.isFinite(digits) || digits === 0) return null;
-  const value = /k/i.test(match[3] ?? "") ? digits * 1000 : digits;
-  return text.replace(match[0], pick(random, AMOUNT_FORMATS)(value));
+  const figures = [...text.matchAll(FIGURE)].map((match) => ({ ...readFigure(match), at: match.index }));
+  const prices = figures.filter(({ unit, value }) => Number.isInteger(value) && value > 0 && (unit !== "" || value >= SMALLEST_PRICE));
+  if (prices.length === 0) return null;
+  const price = prices.find(({ unit }) => unit !== "") ?? prices.reduce((most, one) => (one.value > most.value ? one : most));
+  return text.slice(0, price.at) + pick(random, AMOUNT_FORMATS)(price.value) + text.slice(price.at + price.whole.length);
 }
 
 /** One keyboard slip: a neighbouring key, a dropped letter or two swapped letters, in a word of 4+. */
