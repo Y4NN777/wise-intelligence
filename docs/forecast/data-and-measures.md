@@ -82,39 +82,50 @@ two for the next pay, a usual day taken from the known days among the last 28, a
 
 ## What was measured
 
-### The seven predictions, by how much is noted
+### The seven predictions, against fair opponents
 
-40 invented people per column, 26 weeks, starting from a shared point. Code and tests: `forecast/`
-(`node forecast/exam.mjs 40`). Share of people for whom the network beat the simple calculation
-clearly, at 13 / 26 weeks:
+Measured again on 2026-12-31, after a review showed that the first exam favoured the networks. Invented people, 26 weeks, starting
+from a shared point. Code and tests: `forecast/` (`node forecast/exam.mjs 200 --start shared`, then `--from 3001`). Share of people for
+whom the network was ready **at least once**, in two groups of 200:
 
 | # | Notes everything (17 a week) | Notes 60 % (10 a week) | Notes 25 % (4 a week) | No habits |
 | --- | --- | --- | --- | --- |
-| 1 next | **90 / 100 %** | 70 / 88 % | 58 / 70 % | 0 / 0 % |
-| 2 comes back | 28 / 60 % | 5 / 28 % | 0 / 15 % | 0 / 18 % |
-| 3 until the pay | 18 / 50 % | 10 / 23 % | 3 / 3 % | 3 / 5 % |
-| 4 budget | 15 / 30 % | 5 / 28 % | 0 / 28 % | 18 / 35 % |
-| 5 money coming in | 3 / 3 % | 0 / 0 % | 0 / 0 % | 0 / 0 % |
-| 6 unusual | 18 / 38 % | 10 / 13 % | 0 / 5 % | 25 / 33 % |
-| 7 forgotten | 25 / 40 % | 30 / 53 % | 28 / 35 % | 20 / 30 % |
+| 1 next | 19 and 14 % | 16 and 12 % | 24 and 17 % | 0 and 0 % |
+| 2 comes back | 12 and 8 % | 2 and 2 % | 2 and 1 % | 0 and 0 % |
+| 3 until the pay | 0 and 0 % | 0 and 0 % | 0 and 0 % | 0 and 0 % |
+| 4 budget | 8 and 12 % | 8 and 13 % | 10 and 10 % | 11 and 13 % |
+| 5 money coming in | 0 and 1 % | 0 and 0 % | 0 and 0 % | 1 and 0 % |
+| 6 unusual | 16 and 11 % | 5 and 4 % | 0 and 3 % | 10 and 7 % |
+| 7 forgotten | 25 and 16 % | 11 and 10 % | 9 and 10 % | 11 and 13 % |
 
-- **Use is felt.** In 1, 2 and 3 the person who notes more gets a better Wise, sooner.
-- **1 comes first.** After 8 weeks it is ready for 63 % of those who note everything, and its first guess
-  is right 80 % of the time against 73 % for the simple calculation.
-- **From nothing, 1 is ready for nobody at 13 weeks**; 2 almost never is within 26 weeks (3 %), yet it passes for
-  60 % of people without habits: from nothing, its exam cannot be trusted.
-- **4, 6 and 7 are not proven.** They pass almost as often for people without habits, so the network adds
-  nothing dependable. The simple calculation already tells a doubled week from a normal one well (0.85,
-  where 0.5 is chance).
-- **5 is a range.** The simple one held the real week 79 % of the time.
-- This table asks which question a network answers better. It does not say which data helps the learning:
-  the invented people spend without looking at their income or their budgets.
-- The passing rule is stricter here than below (at least 6 weeks, 2.5 standard errors, counted by week), so
-  the two tables cannot be compared line by line.
+- **No network has proven itself.** The calculations answer the seven predictions.
+- **3 loses to a mean by weekday.** Against the flat mean of the first exam, it seemed ready for half of the people.
+- **1 is the closest.** Its first guess is right 79 % of the time, against 72 % for the slots of the first exam. A calculation that knows the near
+  hours, and that a category is seldom bought twice a day, takes back most of its lead. Invented people never buy twice a day in
+  the same category: real ones do, so this opponent may be too strong here.
+- **2 is ready for few.** The first exam let it read the purchases of the week it was graded on.
+- **Ready does not last.** At week 26, 1 is still ready for 11 and 9 % of those who note everything, 2 for 5 and 3 %.
+- **4, 6 and 7 pass about as often for people without habits.** They add nothing dependable.
+- **From nothing,** 1, 2 and 3 are ready for nobody.
+- **5 is a range.** The usual one held the real week 80 % of the time.
+- This says which question a network answers better. It does not say which data helps the learning: the invented people spend
+  without looking at their income or their budgets.
+
+What changed in the exam:
+
+| | First exam | Now |
+| --- | --- | --- |
+| Opponents of 1 | four slots of the day | also near hours, and near hours with repeats; it must beat all three |
+| Opponents of 2 | share by weekday | also the overall share |
+| Opponents of 3 | flat mean | also the mean by weekday |
+| Answers of 2 | updated during the week | all given before the week starts |
+| Lead asked for | 2.5 standard errors: 8.5 % of networks without merit passed in 26 weeks | 3.5: 2 % |
+| People | 40 | 200, twice |
 
 ### Prediction 3 alone: the starting point and the forgotten days
 
-100 invented people of each kind, one year each, none used for tuning. "Ready" follows an earlier, looser rule than the table above.
+100 invented people of each kind, one year each, none used for tuning. "Ready" follows the first, looser rule, against
+a flat mean only.
 
 **The code of this table was not kept.** It cannot be made again from this repository: take it as an indication until it is measured
 again.

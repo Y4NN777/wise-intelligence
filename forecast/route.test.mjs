@@ -27,6 +27,13 @@ test("known money and money moved between own accounts are never everyday spendi
   const events = [spend("1", 0, 45000, { tags: ["recurring"] }), spend("2", 0, 8000), { id: "3", timestamp: start + 13 * hour, type: "planned_expense_completed", payload: { transactionId: "2" } }, { id: "4", timestamp: start + 14 * hour, type: "transfer_created", payload: { amount: { minorUnits: 10000, currency: "XOF" } } }, spend("5", 0, 600)];
   assert.equal(at(events, 1).days[0].spent, 600);
 });
+test("a day with only known money is not a day at zero", () => {
+  assert.equal(at([spend("1", 0, 45000, { tags: ["recurring"] })], 1).days[0].status, "unknown");
+});
+test("a purchase marked recurring by a correction leaves everyday spending", () => {
+  const events = [spend("1", 0, 45000), { id: "2", timestamp: start + 13 * hour, type: "transaction_updated", payload: { originalEventId: "1", accountId: "a", categoryId: "rent", amount: { minorUnits: 45000, currency: "XOF" }, direction: "expense", tags: ["recurring"] } }];
+  assert.equal(at(events, 1).days[0].spent, 0);
+});
 test("a deleted purchase teaches nothing", () => {
   assert.equal(at([spend("1", 0, 500), { id: "2", timestamp: start + 13 * hour, type: "transaction_deleted", payload: { originalEventId: "1" } }], 1).purchases.length, 0);
 });
