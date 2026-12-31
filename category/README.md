@@ -1,0 +1,25 @@
+# Category
+
+Reference · 2026-12-31
+
+Sentences to teach a small model that suggests the category of an expense, on the phone. Decided in WiseMoney,
+[ADR-0015](https://github.com/Y4NN777/wisemoney/blob/main/docs/adr/0015-category-suggestion-by-a-distilled-on-device-model.md). The model is not built.
+
+| File | Role |
+| --- | --- |
+| `generate.mjs` | asks large models to write sentences, has two others label them blindly, keeps those on which all three agree |
+| `labelingGuide.mjs` | what each category covers. **To be confirmed by Y4NN** before the full run |
+| `context/west-africa-lexicon.json` | local words, brands and dishes, with their sources |
+| `data/` | what the models answered. Never in Git |
+
+**State:** 1,072 sentences written, 80 labelled once. No dataset built yet.
+
+```bash
+node category/generate.mjs --dry-run     # shows a request, sends nothing
+node --test "category/*.test.mjs"
+```
+
+- A run needs `CATEGORIZE_GEMINI_API_KEY` in the environment. It is never written to a file. A run that stops is started again
+  with the same command, and goes on from there.
+- **Do not reformat the lexicon.** Its fingerprint is part of the name of each request: one changed byte, and all is asked again.
+  WiseMoney keeps a copy for the test sentences of its quick line.

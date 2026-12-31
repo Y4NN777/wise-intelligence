@@ -1,5 +1,5 @@
 # Voices, datasets and models never enter Git
-/data/
+data/
 /models/
 /vendor/
 *.wav
