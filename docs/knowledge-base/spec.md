@@ -73,30 +73,35 @@ from a safe address, the official copies of the two Burkinabè booklets. These a
 
 ## From a page to a fact
 
-1. **Read** the pages of the list, keep a dated copy and its fingerprint. Same fingerprint: nothing more to do.
+1. **Read** the pages of the list, keep a dated copy and its fingerprint. Same fingerprint: the date read and the expiry of its
+   facts are renewed, nothing more.
 2. **Cut** into facts of one sentence, with the exact passage they come from. Gemma may do the cutting.
 3. **Check** by program: the passage exists in the page, and every figure of the fact is in the passage. Otherwise it is dropped.
 4. **Review.** A `rule` or `price` fact that is new or whose figure changed waits for a person's yes. The old one stays, shown
    with its date. `teaching` facts go through a sample.
 5. **Store** in French and English, with subject, source, date read, date of expiry and vector. A fee, rate or price expires after
-   90 days, a law after one year, an idea that does not change never.
+   90 days, a law after one year, an idea that does not change never. **A page is read again before its facts expire:** one that holds a
+   rate or a fee is read at least monthly, whatever the list says.
 6. **Publish** as a numbered version. A bad version is undone by going back to the one before.
 
-The 77 lessons enter first, as they are. **Nothing is written from what a model knows by heart, and no answer of Gemma is stored.**
+The 77 lessons enter first, as they are, except the one on funds, reviewed before: it uses a document of `coris-asset.com`. Until step 6,
+WiseMoney keeps the lessons and the 55 questions; from then on, this project does. **Nothing is written from what a model knows by heart, and no answer of Gemma is stored.**
 
 ## From a question to an answer
 
-1. The question becomes a vector. The base is searched by meaning and by words.
+1. The question becomes a vector, by the same model as the facts (`gemini-embedding-001` today). The base is searched by meaning. Words are
+   only the fallback: on our 55 questions, meaning alone found 55, both together 47 (ADR-0013).
 2. **Known and fresh:** Gemma answers from these facts and names the source and its date.
-3. **Not known:** TrailSearch looks for it, **only on the sites of the list**, and the answer is written from what it finds.
-   The page then goes through the steps above.
+3. **Not known:** TrailSearch looks for it, **only on the sites of the list**, and the answer explains from what it finds.
+   **A rate, a fee or a rule that nobody has reviewed is not stated:** WiseLearn gives the page and the institution. The page then goes
+   through the steps above.
 4. **Still nothing:** WiseLearn says that it did not find it in its sources, and names the institution to ask.
 
 "Not known" means: nothing close enough (threshold measured on labelled questions), or expired, or Gemma says that the answer is not
 in the passages.
 
 - The person sees "Je cherche sur les sites officiels…" while step 3 runs. After 8 seconds, WiseLearn answers with what it has.
-- The question is never saved. Only the subject, among the eight, is counted when nothing was found: that count tells us
+- The question is never saved, neither by our server nor in the logs of the search services. Only the subject, among the eight, is counted when nothing was found: that count tells us
   which sources to add next.
 - Two facts that disagree are both given, with their sources and dates.
 - A list of common questions is run in advance, so that the base is not empty on the first day.
@@ -116,8 +121,8 @@ installed. If this server is down, WiseLearn answers from the lessons it carries
 
 ## In WiseMoney
 
-Only `api/learn` changes: it asks `/search` instead of its file, and Google Search is switched off. The phone, the closed
-schema and INV-EGR-04 stay as they are. The question now also reaches our server and the sites' search engines, so the notice
+Only `api/learn` changes: it asks `/search` instead of its file, and Google Search is switched off. On the phone, one waiting message is added. The closed
+schema and INV-EGR-04 stay as they are. ADR-0013 says today that the question goes only to Google: it is amended before step 6. The question now also reaches our server and the sites' search engines, so the notice
 under "Détails" is updated.
 
 ## Order, and how each step is proven

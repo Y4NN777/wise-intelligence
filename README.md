@@ -9,7 +9,7 @@ Started on 2026-12-31. No model has been trained yet.
 
 | Project | Holds | Gives the other |
 | --- | --- | --- |
-| **WiseMoney** | the app, and all that runs on the phone | nothing: no user data comes here |
+| **WiseMoney** | the app, and all that runs on the phone | no user data is kept here or used to teach. A question typed in WiseLearn will pass through the knowledge base, unsaved |
 | **wise-intelligence** | training data, notebooks, models, knowledge base | finished models with their measures, and an address to search the base |
 
 Each person's habits are learned on their own phone, by WiseMoney. Here, that learning is only tried on invented people.
@@ -21,7 +21,7 @@ Each person's habits are learned on their own phone, by WiseMoney. Here, that le
 | **Voice** | a model that writes down French as it is spoken here | under way: [plan](docs/voice/plan.md), [voices](docs/voice/data.md), [notebooks](notebooks/voice/README.md) |
 | **Extraction** | a small model that finds the amount, the thing, the person and the direction of the money in a sentence | after the voice |
 | **Category** | a small model that suggests the category of an expense | [sentences being written](category/README.md), no model |
-| **Forecast** | the choice of what Wise learns, tried on invented people | [measured](docs/forecast/data-and-measures.md), [code](forecast/README.md) |
+| **Forecast** | the choice of what Wise learns, tried on invented people | [measured](docs/forecast/data-and-measures.md): the calculations win today; [code](forecast/README.md) |
 | **Knowledge base** | sourced facts on money, read by WiseLearn | [specified](docs/knowledge-base/spec.md), to be accepted, not started |
 
 How the parts serve the app: [the overview](https://github.com/Y4NN777/wisemoney/blob/main/docs/designs/intelligence-overview.md), in WiseMoney.

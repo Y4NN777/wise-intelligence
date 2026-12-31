@@ -17,7 +17,7 @@ A voice is personal data.
 - **What is kept with it:** a number in place of the name, an age group, the town, the languages spoken. The list that links numbers to
   names is kept apart.
 - **Where:** never in Git, and never published.
-- **Changing one's mind:** the person can ask for their recordings to be erased. They then leave every later training. A model already
+- **Changing one's mind:** the person can ask for their recordings to be erased. They then leave every later training and every judging set. A model already
   trained cannot forget them, and this is said before they agree.
 
 ## Invented data
@@ -28,9 +28,22 @@ They help to teach and to compare choices. **They never prove that something wor
 
 ## Users of WiseMoney
 
-Nothing comes from them: no voice, no sentence, no amount.
+Nothing from them is kept here or used to teach: no voice, no sentence, no amount.
+
+Once the [knowledge base](knowledge-base/spec.md) is connected, a question typed in WiseLearn passes through its server to be answered, and is
+not saved there. Google, which writes the answer, already receives it today and may keep it: the notice in WiseLearn says so.
+
+## Proposed on 2026-12-31, to be accepted by Y4NN
+
+- **What becomes of it:** they are told that the voice teaches a model, that this model runs on other people's phones and may be
+  published, and that the recording itself never is.
+- **Someone who does not read:** the text is read aloud in their language, before a witness they choose.
+- **Adults only.**
+- **A rented machine** holds the recordings only during the work, encrypted, and they are erased from it at the end. Who rents it, and in
+  which country, is said before they agree.
 
 ## Still to decide with Y4NN
 
 - How long recordings are kept, where, and who can open them.
-- The text of the agreement, and what Burkinabè law on personal data asks for. Both are settled before the first recording.
+- The text of the agreement, and what Burkinabè law on personal data asks for. The authority, the [CIL](https://www.cil.bf), lists a
+  declaration made beforehand among the obligations. Both are settled, with someone who knows this law, before the first recording.
