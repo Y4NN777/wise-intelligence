@@ -20,6 +20,11 @@ A voice is personal data.
 - **Changing one's mind:** the person can ask for their recordings to be erased. They then leave every later training. A model already
   trained cannot forget them, and this is said before they agree.
 
+## Invented data
+
+Sentences written by a model and invented people are not anyone's data. Each one says how it was made: model, date, instructions, seed.
+They help to teach and to compare choices. **They never prove that something works for real people.**
+
 ## Users of WiseMoney
 
 Nothing comes from them: no voice, no sentence, no amount.
