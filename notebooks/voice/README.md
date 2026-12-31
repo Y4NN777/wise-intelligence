@@ -2,11 +2,11 @@
 
 Reference · 2026-12-31
 
-One notebook per step of the [plan](../../docs/voice/plan.md), read in order. None is written yet.
+One notebook per step of the [plan](../../docs/voice/plan.md), read in order. The first is written.
 
 | Notebook | Question it answers |
 | --- | --- |
-| `01-listen-and-sort` | Which voices do we have, and which are kept for judging? |
+| [`01-listen-and-sort`](01-listen-and-sort.ipynb) | Which voices do we have, and which are kept for judging? |
 | `02-measure-as-published` | How well do TinyASR and Whisper small do today on African voices? |
 | `03-recordings` | Are our own recordings clean, balanced and complete? |
 | `04-teach` | Does teaching TinyASR lower its errors? |
