@@ -34,6 +34,15 @@ The model that learns each person's habits is not here: it is trained on their o
 
 A folder appears when it has something in it.
 
+## Start
+
+```bash
+uv sync
+uv run jupyter lab
+```
+
+The first run of a notebook loads its data from the publisher; the next ones read the cache.
+
 ## Rules
 
 1. **Nobody's data by surprise.** Voices come from open datasets or from volunteers who agreed in writing. See
@@ -46,5 +55,5 @@ A folder appears when it has something in it.
 
 ## Still to decide
 
-- Whether the project becomes public, and its licence.
+- The licence of the project. It is public since 2026-12-31; without a licence, nobody may reuse it.
 - Whether the category model and the invented people of `tools/forecast/` move here from WiseMoney.
