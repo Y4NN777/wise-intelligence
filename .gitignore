@@ -1,0 +1,18 @@
+# Voices, datasets and models never enter Git
+/data/
+/models/
+/vendor/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+
+# Python and notebooks
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
