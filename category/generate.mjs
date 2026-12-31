@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the category-suggestion dataset (ADR-0015 of WiseMoney) with Gemma as the teacher.
+// Builds the category-suggestion dataset (ADR-0015 of WiseMoney) with large models as teachers.
 //
 //   CATEGORIZE_GEMINI_API_KEY=<key> node category/generate.mjs [options]
 //
@@ -21,7 +21,7 @@
 //          --stage generate|contrast|label|build (default: all)  --dry-run (print one prompt, no call)
 //          --pause-ms N (default 4000)  --seed S (default the guide version)
 // The key is read from the environment and never written. Rebuilding with "--stage build" needs no key.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { CATEGORIES, CONFUSABLE_PAIRS, COUNTRIES, GUIDE_VERSION, KEYS, NONE, PERSONAS, guideText } from "./labelingGuide.mjs";
 import { augment, contextFor, dropNearDuplicates, firstJsonArray, guideOf, normalizeText, pick, pickWeighted, seededRandom, sha256, shuffled, splitOf, stats } from "./lib.mjs";
@@ -61,6 +61,11 @@ const ROUNDS = Number(options.rounds);
 const PER_REQUEST = Number(options["per-request"]);
 const SEED = options.seed;
 const ONLY = options.only?.split(",").map((key) => key.trim());
+const STAGES = ["generate", "contrast", "label", "build"];
+if (options.stage != null && !STAGES.includes(options.stage)) {
+  console.error(`Unknown stage "${options.stage}": use ${STAGES.join(", ")}.`);
+  process.exit(1);
+}
 const runs = (stage) => options.stage == null || options.stage === stage;
 
 const STYLES = {
@@ -79,15 +84,36 @@ const LEXICON_HASH = LEXICON == null ? null : sha256(readFileSync(lexiconUrl, "u
 
 const dataDir = new URL("./data/", import.meta.url);
 const rawDir = new URL("./raw/", dataDir);
-mkdirSync(rawDir, { recursive: true });
+if (!options["dry-run"]) mkdirSync(rawDir, { recursive: true });
 const raw = (name) => new URL(name, rawDir);
-const readJsonl = (url) => (existsSync(url) ? readFileSync(url, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : []);
+/** An interruption can cut the last line: it is left out, said, and asked for again. */
+function readJsonl(url) {
+  if (!existsSync(url)) return [];
+  const rows = [];
+  let cut = 0;
+  for (const line of readFileSync(url, "utf8").split("\n").filter(Boolean)) {
+    try {
+      rows.push(JSON.parse(line));
+    } catch {
+      cut += 1;
+    }
+  }
+  if (cut > 0) console.warn(`${url.pathname.split("/").at(-1)}: ${cut} unreadable line(s) left out`);
+  return rows;
+}
 // Raw files keep every answer; only those made under the current guide are used.
 const readCurrent = (name) => readJsonl(raw(name)).filter((row) => guideOf(row) === GUIDE_VERSION);
 /** What each new row says about how it was made. */
 const MADE = { guide: GUIDE_VERSION, seed: SEED, date: new Date().toISOString().slice(0, 10) };
-const appendJsonl = (url, rows) => appendFileSync(url, rows.map((row) => `${JSON.stringify(row)}\n`).join(""));
-const writeJsonl = (url, rows) => writeFileSync(url, rows.map((row) => `${JSON.stringify(row)}\n`).join(""));
+const endsMidLine = (url) => existsSync(url) && !/(^|\n)$/.test(readFileSync(url, "utf8").slice(-1));
+const appendJsonl = (url, rows) => appendFileSync(url, (endsMidLine(url) ? "\n" : "") + rows.map((row) => `${JSON.stringify(row)}\n`).join(""));
+/** Written beside, then put in place: a failure never leaves half a file. */
+function writeWhole(url, content) {
+  const beside = new URL(`${url.href}.part`);
+  writeFileSync(beside, content);
+  renameSync(beside, url);
+}
+const jsonl = (rows) => rows.map((row) => `${JSON.stringify(row)}\n`).join("");
 
 const GUIDE = guideText();
 const classes = [...CATEGORIES, NONE].filter((category) => ONLY == null || ONLY.includes(category.key));
@@ -127,7 +153,7 @@ ${GUIDE}
 Notes:
 ${texts.map((text, index) => `${index}. ${text}`).join("\n")}
 
-Answer with a JSON array of ${texts.length} class keys, in the same order, and nothing else. Use only: ${KEYS.join(", ")}.`;
+Answer with a JSON array of ${texts.length} objects {"n": the number of the note, "key": its class} and nothing else. Use only: ${KEYS.join(", ")}.`;
 }
 
 const cleanText = (value) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "");
@@ -150,8 +176,9 @@ if (needsKey) {
 if (runs("generate")) {
   const done = new Set(readJsonl(raw("generated.jsonl")).map((row) => row.request));
   for (let round = 0; round < ROUNDS; round += 1) {
-    for (const category of classes) {
-      for (const style of Object.keys(STYLES)) {
+    // Style first, so that a run stopped by a quota leaves every class with as many sentences.
+    for (const style of Object.keys(STYLES)) {
+      for (const category of classes) {
         const request = `${GUIDE_VERSION}|${GENERATOR}|${LEXICON_HASH}|${category.key}|${style}|${round}`;
         if (done.has(request)) continue;
         const random = seededRandom(`${SEED}|${request}`);
@@ -216,35 +243,44 @@ const allGenerated = () => [...readCurrent("generated.jsonl"), ...readCurrent("c
 if (runs("label")) {
   const distinct = [...new Map(allGenerated().map((row) => [normalizeText(row.text), row.text])).entries()];
   for (const pass of ["a", "b"]) {
-    const labelled = new Set(readCurrent(`labels-${pass}.jsonl`).map((row) => normalizeText(row.text)));
+    const labelled = new Set(readCurrent(`labels-${pass}.jsonl`).filter((row) => row.label !== "invalid").map((row) => normalizeText(row.text)));
     const order = pass === "a" ? distinct : shuffled(seededRandom(`${SEED}|labels-b`), distinct);
     const pending = order.filter(([norm]) => !labelled.has(norm));
     for (let index = 0; index < pending.length; index += LABEL_BATCH) {
       const batch = pending.slice(index, index + LABEL_BATCH);
+      const prompt = labelPrompt(batch.map(([, text]) => text));
+      if (options["dry-run"]) {
+        console.log(prompt);
+        process.exit(0);
+      }
       let labels;
       try {
-        labels = firstJsonArray(await gemini.ask(LABELERS[pass], labelPrompt(batch.map(([, text]) => text)), 0));
+        labels = firstJsonArray(await gemini.ask(LABELERS[pass], prompt, 0));
       } catch (error) {
         stopIfQuota(error);
         console.warn(`label ${pass} at ${index}: ${error.message}, rerun to retry`);
         continue;
       }
-      if (labels.length !== batch.length) {
-        console.warn(`label ${pass} at ${index}: ${labels.length} labels for ${batch.length} notes, rerun to retry`);
+      if (labels.length !== batch.length || labels.some((label, position) => Number(label?.n) !== position)) {
+        console.warn(`label ${pass} at ${index}: the answers do not follow the ${batch.length} notes, rerun to retry`);
         continue;
       }
-      appendJsonl(raw(`labels-${pass}.jsonl`), batch.map(([, text], position) => ({ text, label: KEYS.includes(labels[position]) ? labels[position] : "invalid", model: LABELERS[pass], ...MADE })));
+      appendJsonl(raw(`labels-${pass}.jsonl`), batch.map(([, text], position) => ({ text, label: KEYS.includes(labels[position].key) ? labels[position].key : "invalid", model: LABELERS[pass], ...MADE })));
       console.log(`label ${pass}: ${Math.min(index + LABEL_BATCH, pending.length)} / ${pending.length}`);
     }
   }
 }
 
 // Build: offline and deterministic from the raw files.
-if (runs("build")) {
-  const labelsA = new Map(readCurrent("labels-a.jsonl").map((row) => [normalizeText(row.text), row.label]));
-  const labelsB = new Map(readCurrent("labels-b.jsonl").map((row) => [normalizeText(row.text), row.label]));
+if (runs("build") && !options["dry-run"]) {
+  const rowsA = readCurrent("labels-a.jsonl");
+  const rowsB = readCurrent("labels-b.jsonl");
+  const written = allGenerated();
+  const labelsA = new Map(rowsA.map((row) => [normalizeText(row.text), row.label]));
+  const labelsB = new Map(rowsB.map((row) => [normalizeText(row.text), row.label]));
+  const different = (values) => [...new Set(values.filter((value) => value != null))].sort();
   const intents = new Map();
-  for (const row of allGenerated()) {
+  for (const row of written) {
     const norm = normalizeText(row.text);
     const entry = intents.get(norm) ?? { text: row.text, keys: new Set(), styles: new Set(), country: row.country ?? null };
     entry.keys.add(row.key);
@@ -262,18 +298,24 @@ if (runs("build")) {
     if (intended != null && a === intended && b === intended) agreed.push(row);
     else review.push({ text: entry.text, intended: [...entry.keys], blindA: a, blindB: b });
   }
-  const unique = dropNearDuplicates(agreed.sort((left, right) => left.text.localeCompare(right.text)));
+  if (agreed.length === 0) {
+    console.error(`Nothing to build: ${written.length} sentences, ${rowsA.length} first labels, ${rowsB.length} second labels, none on which all agree. The dataset is left as it was.`);
+    process.exit(3);
+  }
+  const unique = dropNearDuplicates(agreed.sort((left, right) => left.text.localeCompare(right.text, "fr")));
   const split = unique.map((row) => ({ ...row, split: splitOf(row.text) }));
   const augmented = split.filter((row) => row.split === "train").flatMap((row) => augment(row, SEED, AUGMENTATIONS_PER_PHRASE));
   const dataset = [...split, ...augmented];
-  writeJsonl(new URL("dataset.jsonl", dataDir), dataset);
-  writeJsonl(new URL("review.jsonl", dataDir), review);
+  writeWhole(new URL("dataset.jsonl", dataDir), jsonl(dataset));
+  writeWhole(new URL("review.jsonl", dataDir), jsonl(review));
   const manifest = {
     guide: GUIDE_VERSION,
-    generator: GENERATOR,
-    labelers: LABELERS,
-    lexicon: LEXICON_HASH,
-    seed: SEED,
+    // Read from the rows: several names here mean that several runs were mixed.
+    generators: different(written.map((row) => row.model)),
+    labelers: { a: different(rowsA.map((row) => row.model)), b: different(rowsB.map((row) => row.model)) },
+    lexicons: different(written.filter((row) => row.style !== "contrast").map((row) => row.request?.split("|")[2])),
+    seeds: different(written.map((row) => row.seed)),
+    augmentationSeed: SEED,
     built: new Date().toISOString().slice(0, 10),
     distinctGenerated: intents.size,
     labelledTwice: [...intents.keys()].filter((norm) => labelsA.has(norm) && labelsB.has(norm)).length,
@@ -285,7 +327,7 @@ if (runs("build")) {
     perCountry: Object.fromEntries(COUNTRIES.map((country) => [country.code, split.filter((row) => row.country === country.code).length])),
     datasetHash: sha256(readFileSync(new URL("dataset.jsonl", dataDir), "utf8")),
   };
-  writeFileSync(new URL("manifest.json", dataDir), `${JSON.stringify(manifest, null, 2)}\n`);
+  writeWhole(new URL("manifest.json", dataDir), `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(JSON.stringify({ ...manifest, perClass: undefined }, null, 2));
   console.table(manifest.perClass);
 }

@@ -99,7 +99,11 @@ test("an amount is rewritten whole, and nothing else is touched", () => {
     ["riz 1.5k", "riz ", 1500],
     ["riz 2 500 F", "riz ", 2500],
     ["loyer 25k F", "loyer ", 25000],
+    ["peinture chambre 6000 F", "peinture chambre ", 6000],
+    ["cadenas chambre 2000", "cadenas chambre ", 2000],
     ["2 femmes 500", "2 femmes ", 500],
+    ["taxi 500 frs", "taxi ", 500],
+    ["dolo secteur 30, 1 500 F", "dolo secteur 30, ", 1500],
   ]) {
     for (const out of every(text)) {
       const amount = /^(\d[\d\s.]*?)(k?)(?:\s?(?:FCFA|F))?$/i.exec(out.slice(before.length));
@@ -107,7 +111,12 @@ test("an amount is rewritten whole, and nothing else is touched", () => {
       assert.equal(Number(amount[1].replace(/\D/g, "")) * (amount[2] ? 1000 : 1), value, `${text} -> ${out}`);
     }
   }
-  for (const text of ["gaz 6kg", "gaz 16kg", "don 50 mille", "2 femmes"]) assert.equal(reformatAmount(text, seededRandom("x")), null, text);
+  for (const text of ["gaz 6kg", "gaz 16kg", "don 50 mille", "2 femmes", "riz 50 kg", "remise 50%", "deux calebasses dolo au secteur 2 400f", "sortie au secteur 30",
+    "loyer janvier 2026 500", "recharge 70123456 500"]) assert.equal(reformatAmount(text, seededRandom("x")), null, text);
+});
+
+test("a price before a length of time keeps its unit whole", () => {
+  for (let index = 0; index < 60; index += 1) assert.doesNotMatch(reformatAmount("forfait 1 000 F semaine", seededRandom(`t${index}`)), /(F|FCFA|f|k) F semaine/);
 });
 
 test("a row says under which guide it was made", () => {

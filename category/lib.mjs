@@ -101,23 +101,32 @@ const AMOUNT_FORMATS = [
 
 const NEIGHBOURS = { a: "qs", e: "rz", i: "uo", o: "ip", u: "yi", n: "bm", s: "ad", t: "ry", r: "et", m: "n", l: "k", c: "x" };
 
-// A whole number and its unit. "6kg" and "50 mille" are left alone: another word follows the figure.
-const FIGURE = /(?<![\p{L}\d.,])(\d{1,3}(?:[\s.,]\d{3})+|\d+(?:[.,]\d+)?)(?:\s?(k(?:\s?(?:fcfa|(?:francs?|f)(?:\s?cfa)?|cfa))?|fcfa|cfa|(?:francs?|f)(?:\s?cfa)?))?(?![\p{L}\d]|[.,]\d|\s?(?:mille|millions?|milliards?)(?!\p{L}))/giu;
+// A whole number and its unit. "6kg", "50 %" and "50 mille" are left alone: they are not a price, or not all of it.
+const FIGURE = /(?<![\p{L}\d.,])(\d{1,3}(?:[\s.,]\d{3})+|\d+(?:[.,]\d+)?)(?:\s?(k(?:\s?(?:fcfa|xof|frs|(?:francs?|f)(?:\s?cfa)?|cfa))?|fcfa|xof|frs|cfa|(?:francs?|f)(?:\s?cfa)?)(?![\p{L}\d])|(?![\p{L}\d]|[.,]\d|\s?%|\s?(?:k|f|fcfa|xof|frs|cfa|francs?|mille|millions?|milliards?|kg|kilos?|grammes?|g|litres?|l|cl|ml|m|km|go|mo|heures?|h|minutes?|jours?|semaines?|mois|ans?)(?!\p{L})))/giu;
+// After these words a small figure is a place or a name ("secteur 30", "super 91"), not a price.
+const NAMED = /(?:^|[^\p{L}])(?:secteur|zone|quartier|arrondissement|rue|avenue|porte|villa|lot|chambre|salle|ligne|bus|super|num[ée]ro|n°)\s*$/iu;
 // Below this, a figure without a unit counts things ("2 sachets"), it is not a price.
 const SMALLEST_PRICE = 25;
+const LARGEST_NAME = 999;
 
-function readFigure([whole, figure, unit = ""]) {
+function readFigure(match, text) {
+  const [whole, figure, unit = ""] = match;
   const grouped = /^\d{1,3}(?:[\s.,]\d{3})+$/.test(figure);
   const number = Number(grouped ? figure.replace(/\D/g, "") : figure.replace(",", "."));
-  return { whole, unit, value: /^k/i.test(unit) ? Math.round(number * 1000) : number };
+  const value = /^k/i.test(unit) ? Math.round(number * 1000) : number;
+  const afterName = NAMED.test(text.slice(0, match.index));
+  // "secteur 2 400f": nothing says where the district ends and the price begins.
+  return { whole, unit, value, at: match.index, unclear: afterName && /\s/.test(figure), named: afterName && unit === "" && value <= LARGEST_NAME };
 }
 
-/** Rewrites the amount in a phrase in another common format; null when there is none. */
+/** Rewrites the amount in a phrase in another common format; null when there is none, or when it is not clear which it is. */
 export function reformatAmount(text, random) {
-  const figures = [...text.matchAll(FIGURE)].map((match) => ({ ...readFigure(match), at: match.index }));
-  const prices = figures.filter(({ unit, value }) => Number.isInteger(value) && value > 0 && (unit !== "" || value >= SMALLEST_PRICE));
-  if (prices.length === 0) return null;
-  const price = prices.find(({ unit }) => unit !== "") ?? prices.reduce((most, one) => (one.value > most.value ? one : most));
+  const figures = [...text.matchAll(FIGURE)].map((match) => readFigure(match, text));
+  if (figures.some(({ unclear }) => unclear)) return null;
+  const whole = figures.filter(({ named, value }) => !named && Number.isInteger(value) && value > 0);
+  const bare = whole.filter(({ value }) => value >= SMALLEST_PRICE);
+  const price = whole.find(({ unit }) => unit !== "") ?? (bare.length === 1 ? bare[0] : null);
+  if (price == null) return null;
   return text.slice(0, price.at) + pick(random, AMOUNT_FORMATS)(price.value) + text.slice(price.at + price.whole.length);
 }
 
