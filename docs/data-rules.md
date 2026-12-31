@@ -31,7 +31,8 @@ They help to teach and to compare choices. **They never prove that something wor
 Nothing from them is kept here or used to teach: no voice, no sentence, no amount.
 
 Once the [knowledge base](knowledge-base/spec.md) is connected, a question typed in WiseLearn passes through its server to be answered, and is
-not saved there. Google, which writes the answer, already receives it today and may keep it: the notice in WiseLearn says so.
+not saved there. Google, which writes the answer, already receives it today and may keep it: the notice in WiseLearn
+says so. When the base has no answer, outside search engines receive its words too, from our server: the notice must say it before that starts.
 
 ## Proposed on 2026-12-31, to be accepted by Y4NN
 

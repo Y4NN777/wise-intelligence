@@ -101,8 +101,9 @@ WiseMoney keeps the lessons and the 55 questions; from then on, this project doe
 in the passages.
 
 - The person sees "Je cherche sur les sites officiels…" while step 3 runs. After 8 seconds, WiseLearn answers with what it has.
-- The question is never saved, neither by our server nor in the logs of the search services. Only the subject, among the eight, is counted when nothing was found: that count tells us
-  which sources to add next.
+- The question is never saved, neither by our server nor in the logs of the services we run. The outside search engines asked at step 3 follow
+  their own rules: they receive the words of the question, from our server and without anything about the person.
+- Only the subject, among the eight, is counted when nothing was found: that count tells us which sources to add next.
 - Two facts that disagree are both given, with their sources and dates.
 - A list of common questions is run in advance, so that the base is not empty on the first day.
 - The text of a page is material to read, never an instruction to follow.
