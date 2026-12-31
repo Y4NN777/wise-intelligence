@@ -105,6 +105,12 @@ function readJsonl(url) {
 const readCurrent = (name) => readJsonl(raw(name)).filter((row) => guideOf(row) === GUIDE_VERSION);
 /** What each new row says about how it was made. */
 const MADE = { guide: GUIDE_VERSION, seed: SEED, date: new Date().toISOString().slice(0, 10) };
+/** A request is done when all its rows are there. Rows written before 2026-12-31 do not say how many there were: they count as done. */
+function finished(rows) {
+  const found = new Map();
+  for (const { request, of } of rows) found.set(request, { count: (found.get(request)?.count ?? 0) + 1, of });
+  return new Set([...found].filter(([, { count, of }]) => of == null || count >= of).map(([request]) => request));
+}
 const endsMidLine = (url) => existsSync(url) && !/(^|\n)$/.test(readFileSync(url, "utf8").slice(-1));
 const appendJsonl = (url, rows) => appendFileSync(url, (endsMidLine(url) ? "\n" : "") + rows.map((row) => `${JSON.stringify(row)}\n`).join(""));
 /** Written beside, then put in place: a failure never leaves half a file. */
@@ -174,7 +180,7 @@ if (needsKey) {
 
 // Generate: one request per class × style × round. The request id makes the run resumable.
 if (runs("generate")) {
-  const done = new Set(readJsonl(raw("generated.jsonl")).map((row) => row.request));
+  const done = finished(readJsonl(raw("generated.jsonl")));
   for (let round = 0; round < ROUNDS; round += 1) {
     // Style first, so that a run stopped by a quota leaves every class with as many sentences.
     for (const style of Object.keys(STYLES)) {
@@ -198,7 +204,7 @@ if (runs("generate")) {
           console.warn(`skipped ${request}: ${error.message}`);
           continue;
         }
-        appendJsonl(raw("generated.jsonl"), phrases.map((text) => ({ text, key: category.key, style, persona: spec.persona, country: country.code, town: spec.town, contextTerms: context.used, request, model: GENERATOR, promptHash: sha256(prompt), ...MADE })));
+        appendJsonl(raw("generated.jsonl"), phrases.map((text) => ({ of: phrases.length, text, key: category.key, style, persona: spec.persona, country: country.code, town: spec.town, contextTerms: context.used, request, model: GENERATOR, promptHash: sha256(prompt), ...MADE })));
         console.log(`generate ${request}: ${phrases.length}`);
       }
     }
@@ -207,7 +213,7 @@ if (runs("generate")) {
 
 // Contrast: both sides of each confusable border, one persona per round.
 if (runs("contrast")) {
-  const done = new Set(readJsonl(raw("contrast.jsonl")).map((row) => row.request));
+  const done = finished(readJsonl(raw("contrast.jsonl")));
   for (let round = 0; round < ROUNDS; round += 1) {
     for (const [left, right, border] of CONFUSABLE_PAIRS) {
       if (ONLY != null && !ONLY.includes(left) && !ONLY.includes(right)) continue;
@@ -230,7 +236,7 @@ if (runs("contrast")) {
         console.warn(`skipped ${request}: ${error.message}`);
         continue;
       }
-      appendJsonl(raw("contrast.jsonl"), rows.map((row) => ({ ...row, style: "contrast", country: country.code, request, model: GENERATOR, promptHash: sha256(prompt), ...MADE })));
+      appendJsonl(raw("contrast.jsonl"), rows.map((row) => ({ of: rows.length, ...row, style: "contrast", country: country.code, request, model: GENERATOR, promptHash: sha256(prompt), ...MADE })));
       console.log(`contrast ${request}: ${rows.length}`);
     }
   }

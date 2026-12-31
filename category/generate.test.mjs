@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { GUIDE_VERSION } from "./labelingGuide.mjs";
+import { sha256 } from "./lib.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const jsonl = (rows) => rows.map((row) => `${JSON.stringify(row)}\n`).join("");
@@ -54,6 +55,17 @@ test("a dry run sends nothing and writes nothing, whatever the stage", () => {
     assert.doesNotMatch(result.stdout + result.stderr, /HTTP|fetch/);
     assert.ok(!existsSync(join(folder, "data/dataset.jsonl")));
   }
+});
+
+test("a request left half written is asked for again", () => {
+  const first = workshop({}).run("--dry-run", "--stage", "generate", "--only", "transport").stdout;
+  const hash = sha256(readFileSync(join(here, "context/west-africa-lexicon.json"), "utf8")).slice(0, 12);
+  const shown = (of) => {
+    const rows = [{ of, text: "taxi 500", key: "transport", style: "terse", request: `${GUIDE_VERSION}|gemini-3.8-flash|${hash}|transport|terse|0` }];
+    return workshop({ "raw/generated.jsonl": jsonl(rows) }).run("--dry-run", "--stage", "generate", "--only", "transport").stdout;
+  };
+  assert.equal(shown(2), first);
+  assert.notEqual(shown(1), first);
 });
 
 test("an unknown stage is refused", () => {

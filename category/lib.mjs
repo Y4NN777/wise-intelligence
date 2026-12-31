@@ -108,15 +108,23 @@ const NAMED = /(?:^|[^\p{L}])(?:secteur|zone|quartier|arrondissement|rue|avenue|
 // Below this, a figure without a unit counts things ("2 sachets"), it is not a price.
 const SMALLEST_PRICE = 25;
 const LARGEST_NAME = 999;
+// Without a unit, these are the district Ouaga 2000, a year after a month or a feast, and a phone number.
+const OUAGA = /ouaga(?:dougou)?\s*$/iu;
+const DATED = /(?:janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre|ann[ée]e|rentr[ée]e|tabaski|ramadan|no[ëe]l|p[âa]ques|can)\s*$/iu;
+const PHONE_FROM = 10_000_000;
+
+function isDoubtful(value, before) {
+  return value >= PHONE_FROM || (value === 2000 && OUAGA.test(before)) || (value >= 2000 && value < 2100 && DATED.test(before));
+}
 
 function readFigure(match, text) {
   const [whole, figure, unit = ""] = match;
   const grouped = /^\d{1,3}(?:[\s.,]\d{3})+$/.test(figure);
   const number = Number(grouped ? figure.replace(/\D/g, "") : figure.replace(",", "."));
   const value = /^k/i.test(unit) ? Math.round(number * 1000) : number;
-  const afterName = NAMED.test(text.slice(0, match.index));
+  const before = text.slice(0, match.index);
   // "secteur 2 400f": nothing says where the district ends and the price begins.
-  return { whole, unit, value, at: match.index, unclear: afterName && /\s/.test(figure), named: afterName && unit === "" && value <= LARGEST_NAME };
+  return { whole, unit, value, at: match.index, unclear: NAMED.test(before) && /\s/.test(figure), named: NAMED.test(before) && unit === "" && value <= LARGEST_NAME, doubtful: unit === "" && isDoubtful(value, before) };
 }
 
 /** Rewrites the amount in a phrase in another common format; null when there is none, or when it is not clear which it is. */
@@ -125,7 +133,7 @@ export function reformatAmount(text, random) {
   if (figures.some(({ unclear }) => unclear)) return null;
   const whole = figures.filter(({ named, value }) => !named && Number.isInteger(value) && value > 0);
   const bare = whole.filter(({ value }) => value >= SMALLEST_PRICE);
-  const price = whole.find(({ unit }) => unit !== "") ?? (bare.length === 1 ? bare[0] : null);
+  const price = whole.find(({ unit }) => unit !== "") ?? (bare.length === 1 && !bare[0].doubtful ? bare[0] : null);
   if (price == null) return null;
   return text.slice(0, price.at) + pick(random, AMOUNT_FORMATS)(price.value) + text.slice(price.at + price.whole.length);
 }

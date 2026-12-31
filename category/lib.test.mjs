@@ -47,6 +47,10 @@ test("reformatAmount rewrites the amount and keeps its value", () => {
     assert.match(text, /^essence (2500|2 500|2\.500|2500 F|2500f|2500 FCFA)$/);
   }
   assert.equal(reformatAmount("pain", random), null);
+  // A district, a year and a phone number are not prices.
+  for (const text of ["taxi Ouaga 2000", "loyer janvier 2026", "recharge 70123456"]) assert.equal(reformatAmount(text, random), null, text);
+  assert.match(reformatAmount("taxi 2000", random), /^taxi (2000|2 000|2\.000|2k|2000 F|2000f|2000 FCFA)$/);
+  assert.match(reformatAmount("taxi Ouaga 2000 1500 F", random), /^taxi Ouaga 2000 1/);
 });
 
 test("typo changes one word of four letters or more", () => {
