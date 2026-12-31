@@ -16,7 +16,7 @@ What exists to teach TinyASR the French spoken in West Africa. Read from the pub
 **The copy of African Accented French** (`gigant/african_accented_french`) was made by someone else. Its script skips the files named
 "answers", which are what people said freely, not read. The original must be loaded before the judging set is fixed.
 
-In Common Voice 22, 1,540 clips out of 762,418 declare a sub-Saharan accent, from 68 people. 1,009 of them come from 6 people in Benin. Burkina
+In Common Voice 22, 1,352 clips out of 762,418 declare a West African accent, from 43 people. 1,009 of them come from 6 people in Benin. Burkina
 Faso has 5 clips, from one person. Version 27 was not counted.
 
 ## To ask for

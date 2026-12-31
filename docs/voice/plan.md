@@ -27,7 +27,7 @@ What the app then does with the sentence is described in WiseMoney, `docs/design
 
 | # | Step | Done when |
 | --- | --- | --- |
-| 1 | **Listen and sort** the open voices | hours, speakers and countries counted; the judging set is fixed |
+| 1 | **Listen and sort** the open voices | hours, speakers and countries counted; the judging set is fixed on the original of African Accented French. Counted; not fixed yet |
 | 2 | **Measure** TinyASR and Whisper small as published | wrong words of both, and their errors on numbers, read one by one |
 | 3 | **Try on phones**, a cheap Android and an iPhone | an answer 3 seconds at most after the sentence; otherwise the choice is discussed again |
 | 4 | **Record** volunteers in Burkina Faso | a teaching set and a judging set, with no speaker in both |
