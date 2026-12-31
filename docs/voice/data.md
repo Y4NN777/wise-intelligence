@@ -1,7 +1,6 @@
 # Voices to teach the French model
 
-Reference · 2026-12-31 · Whisper small and TinyASR are compared on these
-
+Reference · 2026-12-31
 What exists to teach TinyASR the French spoken in West Africa. Read from the publishers' pages, then measured in
 `notebooks/voice/01-listen-and-sort.ipynb` for the three marked "measured".
 
@@ -9,10 +8,13 @@ What exists to teach TinyASR the French spoken in West Africa. Read from the pub
 
 | Set | What it holds | Licence | Use |
 | --- | --- | --- | --- |
-| [African Accented French](https://www.openslr.org/57/), measured | 22 h announced, 13.4 h in the copy we load: Cameroon, Chad, Congo, Gabon, Niger. Proverbs and military phrases | Apache 2.0 | teach, and judge with our own set: its test part repeats people and sentences of its training part |
+| [African Accented French](https://www.openslr.org/57/), measured | 22 h announced; the copy we load has 13.4 h and leaves out the spontaneous answers. Cameroon, Chad, Congo, Gabon, Niger. Proverbs and military phrases | Apache 2.0 | teach, and judge with our own set: its test part repeats people and sentences of its training part |
 | [Common Voice, French](https://mozilladatacollective.com/datasets/cmu5kub4600pkmh078n7n5ogl), version 22 measured | 1,108 h validated in version 27, accent declared by the speaker | CC0 | the few African voices, and general French so that the model does not forget it |
 | [MInDS-14, French](https://huggingface.co/datasets/PolyAI/minds14), measured | 539 calls to a bank, telephone sound, accents not stated | CC BY 4.0 | sentences on money, to judge rather than to teach |
 | [West African Virtual Assistant](https://openslr.org/106/) | 10,083 short recordings, 49 speakers, in French, Maninka, Pular and Susu; 243 MiB | CC BY-SA 4.0 | small; the French part is to be counted, and share-alike to be judged for a published model |
+
+**The copy of African Accented French** (`gigant/african_accented_french`) was made by someone else. Its script skips the files named
+"answers", which are what people said freely, not read. The original must be loaded before the judging set is fixed.
 
 In Common Voice 22, 1,540 clips out of 762,418 declare a sub-Saharan accent, from 68 people. 1,009 of them come from 6 people in Benin. Burkina
 Faso has 5 clips, from one person. Version 27 was not counted.

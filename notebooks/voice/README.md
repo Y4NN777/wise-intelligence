@@ -17,7 +17,7 @@ Speed on phones is measured on the phones, not in a notebook.
 ## Rules for a notebook
 
 - It starts with its question and ends with its answer, in figures.
-- It loads its data itself, from the publisher's address, and checks that it received the right file. `data/` is only its cache.
+- It loads its data itself, at a fixed version. When this is a copy and not the publisher's own file, it says so.
 - It runs from top to bottom without a hand on it.
 - Outputs hold tables and charts. Never a voice, never a volunteer's name.
 - Code used twice leaves the notebook for a module, with a test.
