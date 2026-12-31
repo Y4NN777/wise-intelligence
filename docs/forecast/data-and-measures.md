@@ -96,16 +96,18 @@ whom the network was ready **at least once**, in two groups of 200:
 | 4 budget | 8 and 12 % | 8 and 13 % | 10 and 10 % | 11 and 13 % |
 | 5 money coming in | 0 and 1 % | 0 and 0 % | 0 and 0 % | 1 and 0 % |
 | 6 unusual | 16 and 11 % | 5 and 4 % | 0 and 3 % | 10 and 7 % |
-| 7 forgotten | 25 and 16 % | 11 and 10 % | 9 and 10 % | 11 and 13 % |
+| 7 forgotten | 5 and 2 % | 1 and 1 % | 1 and 2 % | 1 and 1 % |
 
 - **No network has proven itself.** The calculations answer the seven predictions.
 - **3 loses to a mean by weekday.** Against the flat mean of the first exam, it seemed ready for half of the people.
 - **1 is the closest.** Its first guess is right 79 % of the time, against 72 % for the slots of the first exam. A calculation that knows the near
   hours, and that a category is seldom bought twice a day, takes back most of its lead. Invented people never buy twice a day in
-  the same category: real ones do, so this opponent may be too strong here.
+  the same category: real ones do, so this opponent may be too strong here. It also
+  knows every purchase of the day so far, where the network knows only the last one.
 - **2 is ready for few.** The first exam let it read the purchases of the week it was graded on.
 - **Ready does not last.** At week 26, 1 is still ready for 11 and 9 % of those who note everything, 2 for 5 and 3 %.
-- **4, 6 and 7 pass about as often for people without habits.** They add nothing dependable.
+- **4 and 6 are not dependable.** 4 passes as often for people without habits, and 6 does for 7 to 10 % of them.
+- **7 almost never passes** since its calculation also knows whether the day before was written, as the network does.
 - **From nothing,** 1, 2 and 3 are ready for nobody.
 - **5 is a range.** The usual one held the real week 80 % of the time.
 - This says which question a network answers better. It does not say which data helps the learning: the invented people spend
@@ -118,8 +120,9 @@ What changed in the exam:
 | Opponents of 1 | four slots of the day | also near hours, and near hours with repeats; it must beat all three |
 | Opponents of 2 | share by weekday | also the overall share |
 | Opponents of 3 | flat mean | also the mean by weekday |
+| Opponents of 7 | one share for every day | also the share after a day like the day before |
 | Answers of 2 | updated during the week | all given before the week starts |
-| Lead asked for | 2.5 standard errors: 8.5 % of networks without merit passed in 26 weeks | 3.5: 2 % |
+| Lead asked for | 2.5 standard errors: 8.5 % of networks without merit passed in 26 weeks | 3.5: 2 %, both when weekly leads follow a bell curve |
 | People | 40 | 200, twice |
 
 ### Prediction 3 alone: the starting point and the forgotten days

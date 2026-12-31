@@ -29,6 +29,17 @@ test("the answers for a week do not change with what is bought during that week"
   const lastDay = (list) => list.filter((_, i) => i % 7 === 6).map((m) => m.gain);
   assert.deepEqual(lastDay(marks(emptied)), lastDay(marks(events)));
 });
+test("each talent faces all its opponents, and those of 3 do not move with the graded week", () => {
+  const { events } = person(1), at = 10 * 7, nets = newNets(3), know = (list, w) => features(route(list, { start: START, asOf: START + w * 7 * DAY }));
+  const marks = (list) => { const after = { ...know(list, 11), full: know(list, 26) }; return examine(nets, know(events, 10), after, 10, 1); };
+  const first = marks(events), leads = (id) => new Set(first[id].map((m) => m.gain.length));
+  assert.deepEqual([leads("next"), leads("back"), leads("until"), leads("forgot")], [new Set([3]), new Set([2]), new Set([2]), new Set([2])]);
+  assert.ok(first.next.some(({ gain: [a, b, c] }) => a !== b && b !== c));
+  assert.ok(first.until.some(({ gain: [flat, weekday] }) => flat !== weekday));
+  const doubled = events.map((e) => (e.type === "transaction_created" && e.payload.direction === "expense" && e.timestamp >= START + at * DAY && e.timestamp < START + (at + 6) * DAY ? { ...e, payload: { ...e.payload, amount: { ...e.payload.amount, minorUnits: e.payload.amount.minorUnits * 2 } } } : e));
+  assert.equal(first.until.length, 7);
+  assert.deepEqual(marks(doubled).until[6].gain, first.until[6].gain);
+});
 test("a week ahead gives a chance for each day", () => {
   const chances = weekAhead(newNets(3).back, { last: 65, gap: 4 }, 0, 70, 0.3);
   assert.equal(chances.length, 7);

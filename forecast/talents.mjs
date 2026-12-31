@@ -93,13 +93,15 @@ export function examine(nets, before, after, week, seed) {
     const mine = play(before, k, at, end, nets.back, now[k], r), simple = play(before, k, at, end, null, now[k], r);
     if (mine) { const real = spent(after, at, end); if (real > 0) { const rank = (a, v) => a.filter((z) => z < v).length / a.length; out.unusual.push({ mine: [rank(mine, real), rank(mine, 2 * real)], simple: [rank(simple, real), rank(simple, 2 * real)], gain: [(rank(mine, 2 * real) - rank(mine, real)) - (rank(simple, 2 * real) - rank(simple, real))] }); } }
   }
-  const w0 = wroteRows(before, 0, at), base = (w0.reduce((s, q) => s + q.y, 0) + 1) / (w0.length + 2); for (const q of wroteRows(after, at, end)) out.forgot.push({ gain: [chanceLoss(q.y, base) - chanceLoss(q.y, predict(nets.forgot, q.x)[0])] });
+  const w0 = wroteRows(before, 0, at), shareOf = (rows, pull) => (rows.reduce((s, q) => s + q.y, 0) + 4 * pull) / (rows.length + 4), base = shareOf(w0, 0.5), asYesterday = (q) => shareOf(w0.filter((o) => o.x[8] === q.x[8] && o.x[9] === q.x[9]), base);
+  // The network reads whether something was written the day before, so one calculation does too.
+  for (const q of wroteRows(after, at, end)) out.forgot.push({ gain: [base, asYesterday(q)].map((other) => chanceLoss(q.y, other) - chanceLoss(q.y, predict(nets.forgot, q.x)[0])) });
   for (const q of incomeRows(after, week, week + 1)) { const s = [...q.past].sort((a, b) => a - b); out.income.push({ gain: [levelLoss(q.y, 1) - levelLoss(q.y, predict(nets.income, q.x)[0])], inside: s.length >= 6 ? q.y >= s[0] && q.y <= s.at(-1) : null }); }
   return out;
 }
 /**
  * Ready when the weekly lead is clearly not luck, over each calculation. The exam is looked at every week, so luck has many
- * chances: at 3.5, 2 % of networks without any merit pass within 26 weeks; at 2.5 it was 8.5 %.
+ * chances: at 3.5, 2 % of networks without any merit pass within 26 weeks; at 2.5 it was 8.5 % (weekly leads drawn from a bell curve).
  */
 export function ready(weeks, { least = 6, sure = 3.5, span = 16 } = {}) {
   const graded = weeks.slice(-span).filter((w) => w.length > 0); if (graded.length < least) return false;

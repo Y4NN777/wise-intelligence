@@ -10,7 +10,7 @@ import { examine, features, lessons, newNets, ready, startFrom, TALENTS, teach }
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { start: { type: "string" }, group: { type: "string" }, from: { type: "string", default: "1" } } });
 const people = Number(positionals[0] ?? 40), from = Number(values.from), WEEKS = 26, FIRST = 2, TAUGHT_BY = 60, GAINS_FROM = 8;
 /** What each lead is measured against, in the order of the marks. */
-const AGAINST = { next: ["slots of 5 h", "near hours", "near hours, repeats"], back: ["by weekday", "overall"], until: ["flat", "by weekday"] };
+const AGAINST = { next: ["slots of 5 h", "near hours", "near hours, repeats"], back: ["by weekday", "overall"], until: ["flat", "by weekday"], forgot: ["overall", "by the day before"] };
 const groups = { "notes all": { noted: 0.97 }, "notes 60%": { noted: 0.6 }, "notes 25%": { noted: 0.25 }, "no habits": { noted: 0.97, habit: 0 } };
 if (values.group != null && groups[values.group] == null) throw new Error(`unknown group, use one of: ${Object.keys(groups).join(", ")}`);
 if (from + people > 9000) throw new Error("people 9000 and above teach the shared start: they cannot be examined");
